@@ -1,0 +1,8 @@
+* text=auto
+*.lua text eol=lf
+*.ydr binary
+*.ytd binary
+*.ytyp binary
+*.ycd binary
+*.ogg binary
+*.ttf binary

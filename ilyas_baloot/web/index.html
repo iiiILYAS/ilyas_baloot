@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Tajawal; src: url(tajawal.ttf); }
+body { margin: 0; overflow: hidden; background: transparent; }
+#hint { position: absolute; left: 50%; bottom: 7vh; transform: translate(-50%, 8px); padding: 11px 20px; font: 17px Tajawal; color: #f3eee2; background: rgba(14, 14, 15, .82); border: 1px solid rgba(230, 185, 92, .35); border-radius: 9px; opacity: 0; transition: .16s; }
+#hint.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+<div id="hint"></div>
+<script>
+const sounds = {}, hint = document.getElementById('hint')
+const load = name => { const one = new Audio(`sounds/${name}.ogg`); one.preload = 'auto'; return sounds[name] = one }
+// ready before the first card moves, but only for players who come to a table
+const all = () => { for (const [name, takes] of Object.entries({ deal: 8, place: 4, slide: 4, fan: 2, shuffle: 1, click: 3, knock: 1, cloth: 1, slam: 3 })) for (let i = 1; i <= takes; i++) sounds[name + i] || load(name + i) }
+addEventListener('message', ({ data }) => {
+  if (data.type === 'sound') {
+    const base = sounds[data.name] || load(data.name)
+    const one = base.cloneNode()
+    one.volume = Math.min(1, Math.max(0, data.volume))
+    one.playbackRate = data.rate || 1
+    one.play().catch(() => {})
+  } else if (data.type === 'load') {
+    all()
+  } else if (data.type === 'hint') {
+    if (data.text) hint.textContent = data.text
+    hint.classList.toggle('on', !!data.text)
+  }
+})
+</script>
+</html>
